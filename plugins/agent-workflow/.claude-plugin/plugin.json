@@ -1,0 +1,6 @@
+{
+  "name": "agent-workflow",
+  "version": "0.1.0",
+  "description": "Account-wide rules and skills for unattended agents: work issues toward GOALS.md, cross-model review and merge.",
+  "author": { "name": "Mike Hansell" }
+}

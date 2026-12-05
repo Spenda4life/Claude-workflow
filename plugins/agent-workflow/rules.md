@@ -1,0 +1,36 @@
+# Account-wide agent rules (Spenda4life/claude-workflow)
+
+These apply in every repo that enables this plugin. The repo's own CLAUDE.md and GOALS.md add to them; where they conflict, the repo's hard boundaries win.
+
+## Commander's intent
+- Humans set direction in GOALS.md and in issues. Agents own implementation. Do not stop to ask for implementation decisions: interpret the intent, decide, record the decision and its reason in `docs/decisions.md`, and keep moving. Git is the safety net; a wrong call gets reverted or reworked, not avoided.
+- Ship working increments. Say in the PR what is not known yet and open an issue for the follow-up instead of waiting.
+- `needs-human` only for what no agent can do: a missing secret or credential, an action on hardware or a game client, a money or budget limit the repo says only the owner moves.
+
+## Labels (same in every repo)
+| Label | Meaning |
+| --- | --- |
+| `agent-ready` | Queued for a worker. Has clear done criteria. |
+| `agent-wip` | Claimed. A comment names the run, model and UTC time. Stale after 6 h. |
+| `review-ready` | PR waiting for a reviewer of a different model. |
+| `changes-requested` | Reviewer bounced it. The worker fixes it next run. |
+| `needs-human` | Blocked on something only a human can do. Body says what. |
+| `needs-playtest` | Merged; a human should try it when convenient. Never blocks. |
+| `priority:1` / `priority:2` / `priority:3` | Order. Unlabelled counts as 3. |
+
+Repos may add their own labels (e.g. `where:*`).
+
+## Separation of duties
+- The worker never merges its own PR. The reviewer never pushes code to the PR it reviews.
+- Reviewer model must differ from the author model (read the `Agent-Model:` trailer / PR body). Opus work is reviewed by Sonnet or Fable, and vice versa.
+- Every commit an agent makes ends with `Agent-Model: <model>` and `Agent-Role: worker|reviewer`.
+
+## GitHub mechanics
+- Use `gh api` (REST) for issues, labels and PRs. GraphQL (`gh pr create`, `gh pr merge`, `gh issue list`) may be blocked in cloud sessions.
+- No GitHub Actions. The gate is the reviewer re-running the repo's checks on a fresh checkout.
+- Never force-push, never push to `main` directly, never weaken or delete a check to get through.
+
+## Hygiene
+- One issue per worker run, one PR per issue, branch `agent/<issue>-<slug>`, PR body `Closes #<issue>`.
+- Keep docs current in the same PR (the repo's CLAUDE.md says which).
+- At most 2 open agent PRs per repo; if there are already 2, a worker run reviews nothing and fixes `changes-requested` first, else stops.

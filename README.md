@@ -1,0 +1,63 @@
+# claude-workflow
+
+A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
+
+## Layout
+
+```
+.claude-plugin/marketplace.json        marketplace "spenda4life"
+plugins/agent-workflow/
+  .claude-plugin/plugin.json
+  rules.md                             the account-wide rules (the spec)
+  hooks/hooks.json                     SessionStart: prints rules.md into every session
+  skills/agent-work/SKILL.md           worker loop: issue -> branch -> checks -> PR
+  skills/agent-review/SKILL.md         reviewer loop: fresh checkout -> checks -> merge or bounce
+scripts/setup-labels.sh, .ps1          create/update the shared labels in a repo
+templates/GOALS.md                     starting point for a repo's GOALS.md
+```
+
+## Install interactively
+
+```
+/plugin install agent-workflow --marketplace Spenda4life/claude-workflow
+```
+
+## Enable in a repo
+
+Commit `.claude/settings.json` (cloud sessions pick it up from the clone):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "spenda4life": {
+      "source": { "source": "github", "repo": "Spenda4life/claude-workflow" }
+    }
+  },
+  "enabledPlugins": { "agent-workflow@spenda4life": true }
+}
+```
+
+Then:
+
+1. Copy `templates/GOALS.md` to the repo root and fill it in.
+2. Make sure `CLAUDE.md` lists the check commands, hard boundaries and docs to keep current.
+3. Create the labels: `scripts/setup-labels.sh <owner>/<repo>` (Git Bash / Linux) or `.\scripts\setup-labels.ps1 <owner>/<repo>` (PowerShell). Safe to re-run.
+
+## Enable on the PC
+
+Put the same two keys in `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`) to get the rules and skills in every local session.
+
+## Scheduled tasks
+
+One worker and one reviewer per repo, on different models (e.g. worker on Opus, reviewer on Sonnet or Fable; swap freely, the skills check the `Agent-Model:` trailer either way).
+
+| Task | Prompt | Cadence |
+| --- | --- | --- |
+| Worker | `Run the agent-work skill for this repo.` | every 4 h (00, 04, 08 ...) |
+| Reviewer | `Run the agent-review skill for this repo.` | every 4 h, offset +2 h (02, 06, 10 ...) |
+
+If a reviewer session lands on the same model as a PR's author, the skill starts a headless `claude -p --model <other>` sub-session for that review.
+
+## Rules in brief
+
+See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code; at most 2 open agent PRs per repo; `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.

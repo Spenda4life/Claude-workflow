@@ -1,0 +1,11 @@
+{
+  "name": "spenda4life",
+  "owner": { "name": "Mike Hansell" },
+  "plugins": [
+    {
+      "name": "agent-workflow",
+      "source": "./plugins/agent-workflow",
+      "description": "Account-wide rules and skills for unattended agents: work issues toward GOALS.md, cross-model review and merge."
+    }
+  ]
+}
