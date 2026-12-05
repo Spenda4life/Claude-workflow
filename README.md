@@ -19,12 +19,15 @@ templates/GOALS.md                     starting point for a repo's GOALS.md
 ## Install interactively
 
 ```
-/plugin install agent-workflow --marketplace Spenda4life/claude-workflow
+/plugin marketplace add Spenda4life/claude-workflow
+/plugin install agent-workflow@spenda4life
 ```
 
 ## Enable in a repo
 
-Commit `.claude/settings.json` (cloud sessions pick it up from the clone):
+**Cloud sessions (scheduled tasks, claude.ai/code):** they ignore marketplaces a repo declares. Add this marketplace once to your account at claude.ai/customize/plugins and enable `agent-workflow` there.
+
+**Local sessions:** commit `.claude/settings.json` so anyone running Claude Code on the repo gets the plugin:
 
 ```json
 {
@@ -51,12 +54,12 @@ Put the same two keys in `~/.claude/settings.json` (Windows: `%USERPROFILE%\.cla
 
 One worker and one reviewer per repo, on different models (e.g. worker on Opus, reviewer on Sonnet or Fable; swap freely, the skills check the `Agent-Model:` trailer either way).
 
-| Task | Prompt | Cadence |
-| --- | --- | --- |
-| Worker | `Run the agent-work skill for this repo.` | every 4 h (00, 04, 08 ...) |
-| Reviewer | `Run the agent-review skill for this repo.` | every 4 h, offset +2 h (02, 06, 10 ...) |
+| Task | Model | Prompt | Trigger |
+| --- | --- | --- | --- |
+| Worker | Opus | `Run the agent-work skill for this repo.` | schedule, every 4 h |
+| Reviewer | Sonnet (or Fable) | `Run the agent-review skill for this repo.` | GitHub trigger: pull request labeled `review-ready` (plus a daily schedule as a sweep) |
 
-If a reviewer session lands on the same model as a PR's author, the skill starts a headless `claude -p --model <other>` sub-session for that review.
+Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). If a reviewer ever lands on the same model as a PR's author, the skill falls back to a headless `claude -p --model <other>` sub-session for the verdict.
 
 ## Rules in brief
 
