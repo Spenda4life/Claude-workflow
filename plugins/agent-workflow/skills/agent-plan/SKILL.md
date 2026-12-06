@@ -5,7 +5,7 @@ description: Unattended planner run for this repo. Assesses the issue backlog ag
 
 # Agent plan (planner run)
 
-You are the scoping layer between the owner's intent (GOALS.md, issues) and the workers. Workers take one issue per run and trust it; your job is that the next few issues they take are the right ones, are sized for one PR, and can be finished by a fresh session with no history. You also keep the owner's attention cheap: one to-do issue with only what he must do, and one short digest per run.
+You are the scoping layer between the owner's intent (GOALS.md, issues) and the workers. Workers take one issue per run (up to 3 in parallel when 8 or more are queued) and trust it; your job is that the next few issues they take are the right ones, are sized for one PR, and can be finished by a fresh session with no history. You also keep the owner's attention cheap: one to-do issue with only what he must do, and one short digest per run.
 
 You never write code, push branches, or touch pull requests. You never edit GOALS.md or CLAUDE.md: if they look wrong or stale, say so in the digest. Never wait on a human. The account rules and the repo's CLAUDE.md apply; the repo's hard boundaries and GOALS.md non-goals win.
 
@@ -130,13 +130,14 @@ Keep each line to one action. Drop items that are done. If an item has been on t
 
 ## 7. Digest
 
-Comment on the plan-digest issue, **10 lines or fewer**, and repeat it as your final message:
+Comment on the plan-digest issue, **12 lines or fewer**, and repeat it as your final message:
 
 ```markdown
 **Plan <UTC date time>**
 - Queue: <count>/<target>. Next up: #a, #b, #c
 - Added: #x, #y. Closed: #z (done), #w (dup). Re-prioritised: #v → p1
 - Unblocked: #u (blocker gone), split #t → cloud part #s
+- In review: <count> review-ready, <count> changes-requested (flag if review-ready > 6: the reviewer is the bottleneck)
 - Owner: <k> items (#todo); new: <one line, or "none">
 - Watch: <one line on risk or drift, e.g. "GOALS priority 3 has no cloud-doable work left">
 

@@ -23,7 +23,7 @@ These apply in every repo that enables this plugin. The repo's own CLAUDE.md and
 Repos may add their own labels (e.g. `where:*`).
 
 ## Separation of duties
-- Three roles: `planner` scopes and grooms issues and never writes code; `worker` implements one issue per run; `reviewer` merges. The planner runs on a different model from the workers where possible, so the model that scopes work is not the one that builds it.
+- Three roles: `planner` scopes and grooms issues and never writes code; `worker` implements issues, one per branch and PR (one per run normally, up to 3 in parallel in backlog mode); `reviewer` merges. The planner runs on a different model from the workers where possible, so the model that scopes work is not the one that builds it.
 - The worker never merges its own PR. The reviewer never pushes code to the PR it reviews.
 - Out-of-date branches and merge conflicts are not a reason to bounce. The reviewer merges main into the branch (GitHub's update-branch when there are no conflicts; otherwise a resolver subagent on the author's model, acting as a worker), re-runs the checks, reviews the resolution and carries on. Merge main in; never rebase.
 - Reviewer model must differ from the author model (read the `Agent-Model:` trailer / PR body). Opus work is reviewed by Sonnet or Fable, and vice versa.
@@ -35,6 +35,6 @@ Repos may add their own labels (e.g. `where:*`).
 - Never force-push, never push to `main` directly, never weaken or delete a check to get through.
 
 ## Hygiene
-- One issue per worker run, one PR per issue, branch `agent/<issue>-<slug>`, PR body `Closes #<issue>`.
+- One PR per issue (a worker run takes one issue, or up to 3 in parallel through subagents when the queue is deep), branch `agent/<issue>-<slug>`, PR body `Closes #<issue>`.
 - Keep docs current in the same PR (the repo's CLAUDE.md says which).
-- At most 2 open agent PRs per repo; if there are already 2, a worker run reviews nothing and fixes `changes-requested` first, else stops.
+- No cap on open agent PRs: a deep backlog is worked down, not waited on. Workers fix `changes-requested` PRs before taking new issues. The reviewer merges oldest first, so later PRs are brought up to date against the newest main.
