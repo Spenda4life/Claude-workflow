@@ -22,6 +22,7 @@ Repos may add their own labels (e.g. `where:*`).
 
 ## Separation of duties
 - The worker never merges its own PR. The reviewer never pushes code to the PR it reviews.
+- Out-of-date branches and merge conflicts are not a reason to bounce. The reviewer merges main into the branch (GitHub's update-branch when there are no conflicts; otherwise a resolver subagent on the author's model, acting as a worker), re-runs the checks, reviews the resolution and carries on. Merge main in; never rebase.
 - Reviewer model must differ from the author model (read the `Agent-Model:` trailer / PR body). Opus work is reviewed by Sonnet or Fable, and vice versa.
 - Every commit an agent makes ends with `Agent-Model: <model>` and `Agent-Role: worker|reviewer`.
 

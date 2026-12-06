@@ -59,8 +59,8 @@ One worker and one reviewer per repo, on different models (e.g. worker on Opus, 
 | Worker | Opus | `Run the agent-work skill for this repo.` | schedule, every 4 h |
 | Reviewer | Sonnet (or Fable) | `Run the agent-review skill for this repo.` | GitHub trigger: pull request labeled `review-ready` (plus a daily schedule as a sweep) |
 
-Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). If a reviewer ever lands on the same model as a PR's author, the skill falls back to a headless `claude -p --model <other>` sub-session for the verdict.
+Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). If a reviewer ever lands on the same model as a PR's author, the skill falls back to a subagent on another model (the `Agent` tool's model override) for the verdict. Conflicted or out-of-date PRs are not bounced: the reviewer updates the branch from main, and for conflicts spawns a resolver subagent on the author's model, then reviews the result. (`claude -p` is not signed in inside cloud sessions, so the skills use subagents instead.)
 
 ## Rules in brief
 
-See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code; at most 2 open agent PRs per repo; `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.
+See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code (conflicts are resolved by a subagent on the author's model and then reviewed); at most 2 open agent PRs per repo; `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.
