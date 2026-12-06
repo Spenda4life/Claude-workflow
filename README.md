@@ -67,5 +67,4 @@ Set each task's model in its model selector. The GitHub trigger needs the Claude
 
 The planner never writes code: it grooms the queue against GOALS.md, turns blocked or PC-only work into cloud-doable issues where it can, keeps one `owner-todo` issue with only what the owner must do, and posts a short digest on the `plan-digest` issue each run. Workers still decompose GOALS.md themselves if they ever find the queue empty.
 
-
 See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code (conflicts are resolved by a subagent on the author's model and then reviewed); at most 2 open agent PRs per repo; `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.
