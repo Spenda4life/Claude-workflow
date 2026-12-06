@@ -96,9 +96,10 @@ Re-read the PR: if `head.sha` is no longer the commit you checked, or main has m
 ```bash
 gh api -X PUT "repos/$R/pulls/<pr>/merge" -f merge_method=squash -f sha=<head.sha> \
   -f commit_title="<PR title> (#<pr>)"
-gh api -X DELETE "repos/$R/git/refs/heads/<head.ref>"
 gh api -X DELETE "repos/$R/issues/<pr>/labels/review-ready"
 ```
+
+Do not delete the branch: the cloud GitHub proxy refuses branch deletes, and the repo's "Automatically delete head branches" setting removes it on merge.
 
 If the repo uses `needs-playtest` and the change touches gameplay or anything a human should try, label the closed issue `needs-playtest`. Post a short approval comment on the PR: what you checked, checks run, and, if the branch was updated or a resolver ran, which files conflicted and that you reviewed the resolution.
 
@@ -115,7 +116,7 @@ gh api "repos/$R/issues/<pr>/labels" -f "labels[]=changes-requested"
 ### Bounce limit
 
 Count earlier bounces: comments on the PR containing `agent-review: changes-requested`. Updating the branch or a successful resolver run is not a bounce. If this would be the 4th, do not bounce again. Instead:
-1. Close the PR: `gh api -X PATCH "repos/$R/pulls/<pr>" -f state=closed`, and delete its branch.
+1. Close the PR: `gh api -X PATCH "repos/$R/pulls/<pr>" -f state=closed`. Leave the branch.
 2. On the issue: comment what was tried, why it kept failing, and a suggested different approach or a split; reopen it if closed (`-X PATCH .../issues/<n> -f state=open`); remove `agent-wip`; label `agent-ready`.
 
 No `needs-human` for review problems.
