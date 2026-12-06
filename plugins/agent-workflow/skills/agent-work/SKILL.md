@@ -74,7 +74,7 @@ gh api "repos/$R/issues/<n>/comments" -f body="<!-- agent-claim --> Claimed by w
 
 ### Queue empty: decompose GOALS.md
 
-If no issue qualifies, take the highest-priority GOALS.md item not already covered by an open or recently closed issue. Split it into 1 to 3 issues, each small enough for one PR, each with a **Done when** checklist, a `priority:N` matching GOALS.md order, and labels `agent-ready` (plus any repo labels such as `where:cloud`):
+The planner (agent-plan skill) normally keeps this queue full; this is the fallback so a worker never idles. If no issue qualifies, take the highest-priority GOALS.md item not already covered by an open or recently closed issue. Split it into 1 to 3 issues, each small enough for one PR, each with a **Done when** checklist, a `priority:N` matching GOALS.md order, and labels `agent-ready` (plus any repo labels such as `where:cloud`):
 
 ```bash
 gh api "repos/$R/issues" -f title="..." -F body=@issue.md \

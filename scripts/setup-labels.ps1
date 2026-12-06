@@ -13,7 +13,9 @@ $labels = @(
   @('needs-playtest', 'c5def5', 'Merged; a human should try it when convenient. Never blocks.'),
   @('priority:1', 'b60205', 'Do first.'),
   @('priority:2', 'd93f0b', 'Do next.'),
-  @('priority:3', 'fef2c0', 'Later. Unlabelled counts as 3.')
+  @('priority:3', 'fef2c0', 'Later. Unlabelled counts as 3.'),
+  @('plan-digest', '5319e7', 'Planner''s running digest. One open issue.'),
+  @('owner-todo', 'b60205', 'Checklist of what only the owner can do. One open issue.')
 )
 
 foreach ($l in $labels) {
