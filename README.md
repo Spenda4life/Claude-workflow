@@ -1,6 +1,6 @@
 # claude-workflow
 
-A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
+A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; a planner keeps a groomed queue of issues from it; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
 
 ## Layout
 
@@ -10,6 +10,7 @@ plugins/agent-workflow/
   .claude-plugin/plugin.json
   rules.md                             the account-wide rules (the spec)
   hooks/hooks.json                     SessionStart: prints rules.md into every session
+  skills/agent-plan/SKILL.md           planner loop: GOALS.md + backlog -> groomed queue, owner to-do, digest
   skills/agent-work/SKILL.md           worker loop: issue -> branch -> checks -> PR
   skills/agent-review/SKILL.md         reviewer loop: fresh checkout -> checks -> merge or bounce
 scripts/setup-labels.sh, .ps1          create/update the shared labels in a repo
@@ -52,15 +53,19 @@ Put the same two keys in `~/.claude/settings.json` (Windows: `%USERPROFILE%\.cla
 
 ## Scheduled tasks
 
-One worker and one reviewer per repo, on different models (e.g. worker on Opus, reviewer on Sonnet or Fable; swap freely, the skills check the `Agent-Model:` trailer either way).
+One planner, one worker and one reviewer per repo, on different models (e.g. worker on Opus, reviewer on Sonnet or Fable; swap freely, the skills check the `Agent-Model:` trailer either way).
 
 | Task | Model | Prompt | Trigger |
 | --- | --- | --- | --- |
+| Planner | Fable (or Sonnet) | `Run the agent-plan skill for this repo.` | schedule, twice a day, an hour or so before a worker run |
 | Worker | Opus | `Run the agent-work skill for this repo.` | schedule, every 4 h |
 | Reviewer | Sonnet (or Fable) | `Run the agent-review skill for this repo.` | GitHub trigger: pull request labeled `review-ready` (plus a daily schedule as a sweep) |
 
 Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). If a reviewer ever lands on the same model as a PR's author, the skill falls back to a subagent on another model (the `Agent` tool's model override) for the verdict. Conflicted or out-of-date PRs are not bounced: the reviewer updates the branch from main, and for conflicts spawns a resolver subagent on the author's model, then reviews the result. (`claude -p` is not signed in inside cloud sessions, so the skills use subagents instead.)
 
 ## Rules in brief
+
+The planner never writes code: it grooms the queue against GOALS.md, turns blocked or PC-only work into cloud-doable issues where it can, keeps one `owner-todo` issue with only what the owner must do, and posts a short digest on the `plan-digest` issue each run. Workers still decompose GOALS.md themselves if they ever find the queue empty.
+
 
 See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code (conflicts are resolved by a subagent on the author's model and then reviewed); at most 2 open agent PRs per repo; `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.
