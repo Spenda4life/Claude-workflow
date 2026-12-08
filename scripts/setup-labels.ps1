@@ -5,7 +5,9 @@ param([Parameter(Mandatory = $true)][string]$Repo)
 $ErrorActionPreference = 'Stop'
 
 $labels = @(
-  @('agent-ready', '0e8a16', 'Queued for a worker. Has clear done criteria.'),
+  @('proposal', 'c2e0c6', 'An idea under debate. Not work until it passes.'),
+  @('rejected', '000000', 'Killed or no consensus in debate. Do not re-propose without new facts.'),
+  @('agent-ready', '0e8a16', 'Passed debate. Queued for a worker. Has clear done criteria.'),
   @('agent-wip', 'fbca04', 'Claimed by a worker run. Stale after 6 h.'),
   @('review-ready', '1d76db', 'PR waiting for a reviewer of a different model.'),
   @('changes-requested', 'd93f0b', 'Reviewer bounced it. The worker fixes it next run.'),

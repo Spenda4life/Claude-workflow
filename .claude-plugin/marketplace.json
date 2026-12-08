@@ -5,7 +5,7 @@
     {
       "name": "agent-workflow",
       "source": "./plugins/agent-workflow",
-      "description": "Account-wide rules and skills for unattended agents: work issues toward GOALS.md, cross-model review and merge."
+      "description": "Account-wide rules and skills for unattended agents: debate ideas across models, work the survivors toward GOALS.md, cross-model review and merge."
     }
   ]
 }

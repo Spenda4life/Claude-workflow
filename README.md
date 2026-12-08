@@ -1,6 +1,6 @@
 # claude-workflow
 
-A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; a planner keeps a groomed queue of issues from it; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
+A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; a planner turns it into proposals; two critics on different models fight over each proposal in its comments, and only what they both support gets queued; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
 
 ## Layout
 
@@ -11,6 +11,7 @@ plugins/agent-workflow/
   rules.md                             the account-wide rules (the spec)
   hooks/hooks.json                     SessionStart: prints rules.md into every session
   skills/agent-plan/SKILL.md           planner loop: GOALS.md + backlog -> groomed queue, owner to-do, digest
+  skills/agent-debate/SKILL.md         idea gate: two critics on different models try to kill or improve each proposal
   skills/agent-work/SKILL.md           worker loop: issue -> branch -> checks -> PR
   skills/agent-review/SKILL.md         reviewer loop: fresh checkout -> checks -> merge or bounce
 scripts/setup-labels.sh, .ps1          create/update the shared labels in a repo
@@ -65,6 +66,8 @@ Set each task's model in its model selector. The GitHub trigger needs the Claude
 
 ## Rules in brief
 
-The planner never writes code: it grooms the queue against GOALS.md, turns blocked or PC-only work into cloud-doable issues where it can, keeps one `owner-todo` issue with only what the owner must do, and posts a short digest on the `plan-digest` issue each run. Workers still decompose GOALS.md themselves if they ever find the queue empty.
+Nothing is built until it survives debate: every new idea is a `proposal`; critic subagents on two different models take turns in its comments trying to kill it or improve it; both must support the same version back to back for it to become `agent-ready`, and a kill or no agreement within 6 turns closes it as `rejected`. The planner moderates a debate every run (workers do too if they find the queue empty), so no extra scheduled task is needed; `Run the agent-debate skill for this repo.` also works on its own.
+
+The planner never writes code: it grooms the queue against GOALS.md, turns blocked or PC-only work into cloud-doable issues where it can, keeps one `owner-todo` issue with only what the owner must do, and posts a short digest on the `plan-digest` issue each run. Workers that find the queue empty propose and debate rather than build straight from GOALS.md.
 
 See `plugins/agent-workflow/rules.md`. Worker never merges; reviewer never pushes code (conflicts are resolved by a subagent on the author's model and then reviewed); no cap on open agent PRs (workers switch to backlog mode, up to 3 issues in parallel, when 8 or more are queued); `needs-human` only for what no agent can do; `gh api` REST only, since GraphQL may be blocked in cloud sessions.
