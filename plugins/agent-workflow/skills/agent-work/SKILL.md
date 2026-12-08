@@ -1,6 +1,6 @@
 ---
 name: agent-work
-description: Unattended worker run for this repo. Fixes bounced PRs, else claims the top agent-ready issue (or decomposes the next GOALS.md item into issues), implements it on an agent/ branch, (in backlog mode, up to 3 units of work in parallel through subagents), runs the repo's checks, and opens a review-ready PR via the GitHub REST API. Use when asked to "run the agent-work skill", "work the queue", or on a scheduled worker run.
+description: Unattended worker run for this repo. Fixes bounced PRs, else claims the top agent-ready issue (or, with an empty queue, proposes the next GOALS.md item and runs it through the agent-debate gate), implements it on an agent/ branch, (in backlog mode, up to 3 units of work in parallel through subagents), runs the repo's checks, and opens a review-ready PR via the GitHub REST API. Use when asked to "run the agent-work skill", "work the queue", or on a scheduled worker run.
 ---
 
 # Agent work (worker run)
@@ -81,14 +81,10 @@ gh api "repos/$R/issues/<n>/comments" -f body="<!-- agent-claim --> Claimed by w
 
 ### Queue empty: decompose GOALS.md
 
-The planner (agent-plan skill) normally keeps this queue full; this is the fallback so a worker never idles. If no issue qualifies, take the highest-priority GOALS.md item not already covered by an open or recently closed issue. Split it into 1 to 3 issues, each small enough for one PR, each with a **Done when** checklist, a `priority:N` matching GOALS.md order, and labels `agent-ready` (plus any repo labels such as `where:cloud`):
-
-```bash
-gh api "repos/$R/issues" -f title="..." -F body=@issue.md \
-  -f "labels[]=agent-ready" -f "labels[]=priority:2"
-```
-
-Then claim the first one as above. If GOALS.md has nothing left, end the run.
+The planner (agent-plan skill) normally keeps this queue full; this is the fallback so a worker never idles. Nothing is built undebated, so a worker never creates `agent-ready` issues itself. If no issue qualifies:
+1. If there are open `proposal` issues, run the **agent-debate** skill on them as moderator.
+2. Otherwise take the highest-priority GOALS.md item not already covered by an open issue or a closed `rejected` one. Write 1 to 3 proposals in agent-plan's step 5 format, each small enough for one PR, labelled `proposal` (plus any repo labels such as `where:cloud`), then run **agent-debate** on them.
+3. If anything passed, go back to the top of step 3 and claim it. If nothing passed, or GOALS.md has nothing left, end the run.
 
 ## 4. Implement
 
@@ -96,7 +92,7 @@ Then claim the first one as above. If GOALS.md has nothing left, end the run.
 2. Build what the issue's done criteria ask, in the spirit of GOALS.md. Add or update tests that would catch a regression.
 3. A non-obvious choice (design, dependency, trade-off) gets an entry in `docs/decisions.md`: date, decision, reason, alternatives. Create the file if missing.
 4. Update the docs CLAUDE.md says to keep current, in the same branch.
-5. Work you find along the way that is out of scope becomes a new issue (`agent-ready`, with done criteria), not a note.
+5. Work you find along the way that is out of scope becomes a new `proposal` issue (agent-plan's step 5 format), not a note. The debate decides whether it gets built.
 
 ## 5. Check and self-review
 
@@ -142,4 +138,4 @@ Only when no agent could proceed (missing secret or credential, needs hardware o
 
 ## Never
 
-Merge your own PR, push to `main`, force-push, weaken a check, or take more units of work than step 2 allows (bounce fixes count as units). Two units never share a branch or a worktree.
+Merge your own PR, label anything `agent-ready` that did not pass debate, push to `main`, force-push, weaken a check, or take more units of work than step 2 allows (bounce fixes count as units). Two units never share a branch or a worktree.

@@ -1,6 +1,6 @@
 {
   "name": "agent-workflow",
-  "version": "0.2.0",
-  "description": "Account-wide rules and skills for unattended agents: plan and groom issues from GOALS.md, work them, cross-model review and merge.",
+  "version": "0.3.0",
+  "description": "Account-wide rules and skills for unattended agents: plan from GOALS.md, debate every idea across models before it is built, work the survivors, cross-model review and merge.",
   "author": { "name": "Mike Hansell" }
 }
