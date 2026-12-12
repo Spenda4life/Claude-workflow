@@ -28,7 +28,7 @@ gh api "repos/$R/issues?state=open&labels=changes-requested&per_page=100" \
   --jq '.[] | select(.pull_request) | [.number, .title] | @tsv'
 ```
 
-Take the oldest agent PR (head branch `agent/*`), preferring ones whose `Agent-Model:` is your family. (In backlog mode each bounced PR is one unit of work; see step 2.) Any worker may fix any agent PR; the reviewer then checks its own model against every author model in the PR's commits. Then:
+Take the oldest agent PR (head branch `agent/*`), preferring ones whose `Agent-Model:` is your family. (In backlog mode each bounced PR is one unit of work; see step 2.) Any worker may fix any agent PR. Then:
 
 1. Read the reviewer's latest comments: `gh api "repos/$R/issues/<pr>/comments" --jq '.[-3:][] | .body'` and review comments `gh api "repos/$R/pulls/<pr>/comments"`.
 2. `git checkout <head-branch> && git pull --ff-only`, fix every point, run checks (step 5), self-review, commit, push (never force-push).

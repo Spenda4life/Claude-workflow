@@ -1,6 +1,6 @@
 # claude-workflow
 
-A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; a planner turns it into proposals; two critics on different models fight over each proposal in its comments, and only what they both support gets queued; workers implement; a reviewer on a different model re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
+A Claude Code plugin marketplace with one plugin, `agent-workflow`: account-wide rules and skills for solo projects run by unattended agents. Humans set direction in each repo's `GOALS.md` and issues; a planner turns it into proposals; two critics on different models fight over each proposal in its comments, and only what they both support gets queued; workers implement; a reviewer re-runs the checks and merges. No GitHub Actions: the reviewer is the gate.
 
 ## Layout
 
@@ -54,7 +54,7 @@ Put the same two keys in `~/.claude/settings.json` (Windows: `%USERPROFILE%\.cla
 
 ## Scheduled tasks
 
-One planner, one worker and one reviewer per repo, on different models (e.g. worker on Opus, reviewer on Sonnet or Fable; swap freely, the skills check the `Agent-Model:` trailer either way).
+One planner, one worker and one reviewer per repo, on any models (the same model may write and review a PR).
 
 | Task | Model | Prompt | Trigger |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ One planner, one worker and one reviewer per repo, on different models (e.g. wor
 | Worker | Opus | `Run the agent-work skill for this repo.` | schedule, every 4 h |
 | Reviewer | Sonnet (or Fable) | `Run the agent-review skill for this repo.` | GitHub trigger: pull request labeled `review-ready` (plus a daily schedule as a sweep) |
 
-Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). If a reviewer ever lands on the same model as a PR's author, the skill falls back to a subagent on another model (the `Agent` tool's model override) for the verdict. Conflicted or out-of-date PRs are not bounced: the reviewer updates the branch from main, and for conflicts spawns a resolver subagent on the author's model, then reviews the result. (`claude -p` is not signed in inside cloud sessions, so the skills use subagents instead.)
+Set each task's model in its model selector. The GitHub trigger needs the Claude GitHub App installed on the repo. Avoid scheduling exactly on the hour (runs can start late). Conflicted or out-of-date PRs are not bounced: the reviewer updates the branch from main, and for conflicts spawns a resolver subagent on the author's model, then reviews the result. (`claude -p` is not signed in inside cloud sessions, so the skills use subagents instead.)
 
 ## Rules in brief
 
