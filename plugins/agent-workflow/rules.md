@@ -15,7 +15,7 @@ These apply in every repo that enables this plugin. The repo's own CLAUDE.md and
 | `rejected` | Killed in debate or no consensus. Closed. Not re-proposed without new facts. |
 | `agent-ready` | Passed debate (or the owner labelled it). Queued for a worker. Has clear done criteria. |
 | `agent-wip` | Claimed. A comment names the run, model and UTC time. Stale after 6 h. |
-| `review-ready` | PR waiting for a reviewer of a different model. |
+| `review-ready` | PR waiting for a reviewer. |
 | `changes-requested` | Reviewer bounced it. The worker fixes it next run. |
 | `needs-human` | Blocked on something only a human can do. Body says what. |
 | `needs-playtest` | Merged; a human should try it when convenient. Never blocks. |
@@ -26,10 +26,10 @@ These apply in every repo that enables this plugin. The repo's own CLAUDE.md and
 Repos may add their own labels (e.g. `where:*`).
 
 ## Separation of duties
-- Four roles: `planner` proposes, grooms issues and moderates debates, never writes code and never votes; `critic` argues one side of a debate in issue comments, on a different model from the other critic, and never edits anything; `worker` implements issues, one per branch and PR (one per run normally, up to 3 in parallel in backlog mode); `reviewer` merges. The planner runs on a different model from the workers where possible, so the model that scopes work is not the one that builds it.
+- Four roles: `planner` proposes, grooms issues and moderates debates, never writes code and never votes; `critic` argues one side of a debate in issue comments, on a different model from the other critic, and never edits anything; `worker` implements issues, one per branch and PR (one per run normally, up to 3 in parallel in backlog mode); `reviewer` merges.
 - The worker never merges its own PR. The reviewer never pushes code to the PR it reviews.
 - Out-of-date branches and merge conflicts are not a reason to bounce. The reviewer merges main into the branch (GitHub's update-branch when there are no conflicts; otherwise a resolver subagent on the author's model, acting as a worker), re-runs the checks, reviews the resolution and carries on. Merge main in; never rebase.
-- Reviewer model must differ from the author model (read the `Agent-Model:` trailer / PR body). Opus work is reviewed by Sonnet or Fable, and vice versa.
+- Any model may review any PR, including one written by its own model family.
 - No agent labels its own idea `agent-ready`; only a passed debate does.
 - Every commit or comment an agent makes ends with `Agent-Model: <model>` and `Agent-Role: worker|reviewer|planner|critic|moderator`.
 

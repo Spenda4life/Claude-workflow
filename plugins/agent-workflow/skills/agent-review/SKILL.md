@@ -1,6 +1,6 @@
 ---
 name: agent-review
-description: Unattended reviewer run for this repo. For each review-ready agent PR written by a different model, brings the branch up to date with main (resolving conflicts through a subagent on the author's model), re-runs the repo's checks on a fresh checkout, reviews against the issue's done criteria, GOALS.md and CLAUDE.md, then squash-merges or requests changes via the GitHub REST API. Use when asked to "run the agent-review skill", "review agent PRs", or on a scheduled reviewer run.
+description: Unattended reviewer run for this repo. For each review-ready agent PR, whatever model wrote it, brings the branch up to date with main (resolving conflicts through a subagent on the author's model), re-runs the repo's checks on a fresh checkout, reviews against the issue's done criteria, GOALS.md and CLAUDE.md, then squash-merges or requests changes via the GitHub REST API. Use when asked to "run the agent-review skill", "review agent PRs", or on a scheduled reviewer run.
 ---
 
 # Agent review (reviewer run)
@@ -32,7 +32,7 @@ gh api "repos/$R/pulls/<pr>/commits?per_page=100" \
 gh api "repos/$R/pulls/<pr>" --jq '.body' | grep -o 'Agent-Model: .*'
 ```
 
-Skip the PR if any author model is your family (or none is stated and you cannot rule it out). If every PR is skipped, see **Fallback**. Keep `AUTHOR_FAMILY` (the family of the PR's worker commits) for step 2.
+Review every PR, whatever model wrote it, your own family included. Keep `AUTHOR_FAMILY` (the family of the PR's worker commits; your own `FAMILY` if none is stated) for step 2.
 
 ## 2. Bring the branch up to date
 
@@ -54,7 +54,7 @@ Never rebase and never force-push: merging main into the branch is enough, becau
 
 ### Resolver subagent
 
-Spawn it with your subagent tool (the `Agent` tool), `model` set to `AUTHOR_FAMILY` (`opus`, `sonnet` or `fable`), never the family of whoever reviews the PR, and wait for it to finish (not in the background). Do not use `claude -p`: the CLI is not signed in inside cloud sessions. Prompt it with:
+Spawn it with your subagent tool (the `Agent` tool), `model` set to `AUTHOR_FAMILY` (`opus`, `sonnet` or `fable`), and wait for it to finish (not in the background). Do not use `claude -p`: the CLI is not signed in inside cloud sessions. Prompt it with:
 
 > You are a worker resolving merge conflicts on PR #<pr> in <R>, branch `<head.ref>`. Do not review or merge the PR, and do not change labels.
 > 1. In a fresh worktree: `git fetch origin main <head.ref>`, check out `<head.ref>`, `git merge origin/main`.
@@ -124,9 +124,3 @@ No `needs-human` for review problems.
 ## 5. Clean up
 
 `cd` back, `git worktree remove --force "$WT"`, `git branch -D review/<pr>`. Move on to the next PR; review every eligible PR in one run.
-
-## Fallback: wrong model for every PR
-
-If the session's own model matches the author of a PR, review it in a subagent on a different model (the `Agent` tool with `model` set; not `claude -p`, which is not signed in inside cloud sessions) and act on its verdict yourself. Prompt it to do steps 2 and 3 for that PR as this skill describes, including spawning no resolver of its own: if the PR conflicts, it replies `VERDICT: conflicts` and you spawn the resolver on the author's family, then ask the reviewing subagent again. Otherwise it does not merge, comment or label, and replies with first line `VERDICT: approve` or `VERDICT: changes`, then the numbered points.
-
-Pick a model from a different family than the author (opus author: `sonnet` or `fable`; sonnet/fable author: `opus`). Then run step 4 from its reply, crediting the subagent's model in the comment's `Agent-Model:` line. If the subagent cannot run, leave the PR for the next reviewer run.
