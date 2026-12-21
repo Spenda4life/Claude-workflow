@@ -66,6 +66,8 @@ Set each task's model in its model selector. The GitHub trigger needs the Claude
 
 ## Rules in brief
 
+In a public repo, agents act only on issues, comments and PRs from the owner's account (theirs included). An outsider's issue or PR waits until the owner points an agent at it, and an outsider's code is never run with the owner's GitHub access.
+
 Nothing is built until it survives debate: every new idea is a `proposal`; critic subagents on two different models take turns in its comments trying to kill it or improve it; both must support the same version back to back for it to become `agent-ready`, and a kill or no agreement within 6 turns closes it as `rejected`. The planner moderates a debate every run (workers do too if they find the queue empty), so no extra scheduled task is needed; `Run the agent-debate skill for this repo.` also works on its own.
 
 The planner never writes code: it grooms the queue against GOALS.md, turns blocked or PC-only work into cloud-doable issues where it can, keeps one `owner-todo` issue with only what the owner must do, and posts a short digest on the `plan-digest` issue each run. Workers that find the queue empty propose and debate rather than build straight from GOALS.md.
